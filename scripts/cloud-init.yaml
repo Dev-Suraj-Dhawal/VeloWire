@@ -1,0 +1,38 @@
+#cloud-config
+package_update: true
+packages:
+  - wireguard
+  - qrencode
+  - ufw
+
+write_files:
+  - path: /etc/sysctl.d/99-velowire.conf
+    content: |
+      net.ipv4.ip_forward = 1
+      net.ipv6.conf.all.forwarding = 1
+
+runcmd:
+  - sysctl -p /etc/sysctl.d/99-velowire.conf
+  - |
+    WAN_IF=$(ip -4 route show default | awk '{print $5; exit}')
+    mkdir -p /etc/wireguard && chmod 700 /etc/wireguard
+    cd /etc/wireguard
+    umask 077
+    wg genkey | tee server.key | wg pubkey > server.pub
+    wg genkey | tee client1.key | wg pubkey > client1.pub
+    cat > /etc/wireguard/wg0.conf <<EOF
+    [Interface]
+    Address = 10.66.66.1/24
+    ListenPort = 51820
+    PrivateKey = $(cat server.key)
+    PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -t nat -A POSTROUTING -o ${WAN_IF} -j MASQUERADE
+    PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -t nat -D POSTROUTING -o ${WAN_IF} -j MASQUERADE
+
+    [Peer]
+    PublicKey = $(cat client1.pub)
+    AllowedIPs = 10.66.66.2/32
+    EOF
+    chmod 600 /etc/wireguard/wg0.conf
+    ufw allow 51820/udp || true
+    ufw allow 22/tcp || true
+    systemctl enable --now wg-quick@wg0

@@ -1,0 +1,19 @@
+# Dependencies & Build
+node_modules/
+dist/
+
+# Environment & Secrets (NEVER commit private keys or API tokens)
+.env
+.env.*
+!.env.example
+*.key
+*.pub
+*.conf
+keys/
+secrets/
+data/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log

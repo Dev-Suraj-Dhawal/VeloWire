@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeloWire — Private WireGuard VPN &amp; Vultr Provisioner</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="hdr">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>VeloWire</span>
+      <span class="tag">WIREGUARD STUDIO</span>
+    </div>
+    <span class="sub">Zero logs · Self-hosted · UDP 51820</span>
+  </header>
+
+  <main class="grid">
+    <!-- 1. Vultr Cloud Provisioner & Server Endpoint -->
+    <section class="card">
+      <h2>1. Vultr Server &amp; Firewall (UDP 51820)</h2>
+      <div class="row2">
+        <label>
+          <span>Vultr API Key (optional for auto-deploy)</span>
+          <input id="vultrKey" type="password" placeholder="Uses VULTR_API_KEY env or paste here" />
+        </label>
+        <label>
+          <span>Region</span>
+          <select id="region">
+            <option value="ewr">New Jersey (ewr)</option>
+            <option value="lhr">London (lhr)</option>
+            <option value="fra">Frankfurt (fra)</option>
+            <option value="sgp">Singapore (sgp)</option>
+            <option value="nrt">Tokyo (nrt)</option>
+            <option value="bom">Mumbai (bom)</option>
+            <option value="syd">Sydney (syd)</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button id="deployBtn" class="btn primary">Deploy Ubuntu 24.04 on Vultr</button>
+        <span id="deployStatus" class="muted"></span>
+      </div>
+
+      <div class="divider"></div>
+      <div class="row3">
+        <label>
+          <span>Server Public IP</span>
+          <input id="endpointIp" placeholder="203.0.113.10" />
+        </label>
+        <label>
+          <span>Server Public Key</span>
+          <input id="serverPub" placeholder="Base64 WireGuard public key" />
+        </label>
+        <label>
+          <span>UDP Port</span>
+          <input id="listenPort" type="number" value="51820" />
+        </label>
+      </div>
+      <div class="actions">
+        <button id="saveServerBtn" class="btn">Save Server Endpoint</button>
+      </div>
+    </section>
+
+    <!-- 2. Before / After IP & Latency Comparator -->
+    <section class="card">
+      <h2>2. Public IP &amp; Latency Proof (Before vs After)</h2>
+      <div class="actions">
+        <button id="checkBeforeBtn" class="btn">Check IP (VPN Off)</button>
+        <button id="checkAfterBtn" class="btn primary">Check IP (VPN On)</button>
+      </div>
+      <div class="compare-grid">
+        <div class="stat-box" id="beforeBox">
+          <span class="stat-label">BEFORE VPN</span>
+          <strong id="beforeIp">—</strong>
+          <span id="beforeMeta" class="muted">Click "Check IP (VPN Off)" first</span>
+        </div>
+        <div class="stat-box" id="afterBox">
+          <span class="stat-label">AFTER VPN</span>
+          <strong id="afterIp">—</strong>
+          <span id="afterMeta" class="muted">Connect phone/PC, then click "Check IP (VPN On)"</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Multi-Peer Manager, Split Tunnel & QR Codes -->
+    <section class="card span2">
+      <div class="card-head">
+        <h2>3. Client Peers, Split Tunnelling &amp; Mobile QR</h2>
+        <div class="inline-form">
+          <input id="peerName" placeholder="Device name (e.g. iPhone, Laptop)" />
+          <select id="tunnelMode">
+            <option value="full">Full Tunnel (0.0.0.0/0)</option>
+            <option value="split">Split Tunnel (Custom CIDRs)</option>
+          </select>
+          <input id="splitCidrs" placeholder="1.1.1.1/32, 8.8.8.8/32" />
+          <button id="addPeerBtn" class="btn primary">+ Add Peer</button>
+        </div>
+      </div>
+      <div id="peersList" class="peers-grid"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

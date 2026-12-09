@@ -1,0 +1,32 @@
+{
+  "name": "velowire",
+  "version": "1.0.0",
+  "description": "Zero-bloat private WireGuard VPN control plane, Vultr cloud provisioner, split-tunnel manager, and latency comparator.",
+  "type": "module",
+  "bin": {
+    "velowire": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "cli": "node dist/cli.js",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "wireguard",
+    "vpn",
+    "vultr",
+    "privacy",
+    "split-tunnel",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}
