@@ -194,9 +194,63 @@ async function refresh() {
   renderCheck('after', state.checks?.after);
   renderPeers(state.peers || []);
   updateLiveStage(state);
+  if (state.serverConfigPreview) {
+    $('serverWg0Preview').textContent = latestServerPrivateKey
+      ? state.serverConfigPreview.replace('<SERVER_PRIVATE_KEY_ON_HOST>', latestServerPrivateKey)
+      : state.serverConfigPreview;
+    $('serverBootstrapBox').classList.remove('hidden');
+  }
 }
 
+let latestServerPrivateKey = null;
+
 $('tunnelMode').onchange = updateSplitVisibility;
+
+$('detectIpBtn').onclick = async () => {
+  setStatus('serverStatus', 'Detecting your public IP…');
+  try {
+    const res = await api('/api/netcheck');
+    $('endpointIp').value = res.result.ip;
+    setStatus('serverStatus', `Detected IP: ${res.result.ip} (${res.result.city}). Click "Save Server Info" to apply.`, 'ok');
+  } catch (err) {
+    setStatus('serverStatus', err.message, 'err');
+  }
+};
+
+$('keygenBtn').onclick = async () => {
+  setStatus('serverStatus', 'Generating Curve25519 WireGuard keypair…');
+  try {
+    const res = await api('/api/server/keygen', { method: 'POST' });
+    latestServerPrivateKey = res.privateKey;
+    $('serverPub').value = res.publicKey;
+    $('serverWg0Preview').textContent = res.serverConfig;
+    $('serverBootstrapBox').classList.remove('hidden');
+    setStatus('serverStatus', 'New server keypair generated! Copy wg0.conf or 1-line setup below.', 'ok');
+    await refresh();
+  } catch (err) {
+    setStatus('serverStatus', err.message, 'err');
+  }
+};
+
+$('copyWg0Btn').onclick = async () => {
+  const txt = $('serverWg0Preview').textContent;
+  await navigator.clipboard.writeText(txt);
+  $('copyWg0Btn').textContent = 'Copied!';
+  setTimeout(() => { $('copyWg0Btn').textContent = 'Copy wg0.conf'; }, 1500);
+};
+
+$('copyOneLinerBtn').onclick = async () => {
+  const wg0 = $('serverWg0Preview').textContent;
+  const cmd = [
+    'sudo apt-get update && sudo apt-get install -y wireguard iptables',
+    'sudo sysctl -w net.ipv4.ip_forward=1',
+    `cat <<'EOF' | sudo tee /etc/wireguard/wg0.conf > /dev/null\n${wg0}\nEOF`,
+    'sudo chmod 600 /etc/wireguard/wg0.conf && sudo systemctl enable --now wg-quick@wg0',
+  ].join(' && ');
+  await navigator.clipboard.writeText(cmd);
+  $('copyOneLinerBtn').textContent = 'Copied!';
+  setTimeout(() => { $('copyOneLinerBtn').textContent = 'Copy 1-Line Linux Setup'; }, 1500);
+};
 
 $('saveServerBtn').onclick = async () => {
   try {

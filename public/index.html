@@ -190,23 +190,66 @@
 
     <!-- Main Workspace -->
     <main id="workspace" class="workspace">
-      <!-- TAB 1: Cloud Server -->
+      <!-- TAB 1: Free / Cloud Server -->
       <section id="tab-server" class="card tab-panel" role="tabpanel" aria-labelledby="tabBtn-server">
         <div class="panel-head">
           <div>
-            <h2>Step 1: Set Up Your VPN Server</h2>
-            <p class="muted">Deploy a new Ubuntu 24.04 server on Vultr in one click, or enter your own server's details below.</p>
+            <h2>Step 1: Set Up Your VPN Server (No API Key Required)</h2>
+            <p class="muted">Use any free Linux server, Raspberry Pi, or home IP for free — or optionally auto-deploy on Vultr.</p>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="subcard">
-            <h3>Option A — 1-Click Vultr Cloud Deploy</h3>
-            <p class="muted">VeloWire automatically creates your server, opens <code>UDP 51820</code>, and installs WireGuard.</p>
+            <h3>Free Setup — Any Server or Home IP (No API Key)</h3>
+            <p class="muted">Generate WireGuard keys locally, detect or enter your server IP, and copy the ready-to-run config.</p>
+            <div id="ipWarning" class="warn-banner hidden" role="alert">
+              Replace <code>YOUR_VULTR_IP</code> with your real server IP (or click <b>Detect My Public IP</b>) before scanning QR codes.
+            </div>
+            <div class="form-stack">
+              <label for="endpointIp">
+                <span>Server Public IP Address</span>
+                <div class="input-row">
+                  <input id="endpointIp" placeholder="e.g. 203.0.113.10" />
+                  <button id="detectIpBtn" class="btn small" type="button">Detect My IP</button>
+                </div>
+              </label>
+              <label for="serverPub">
+                <span>Server WireGuard Public Key</span>
+                <div class="input-row">
+                  <input id="serverPub" placeholder="Base64 WireGuard public key" />
+                  <button id="keygenBtn" class="btn small" type="button">Generate Keys</button>
+                </div>
+              </label>
+              <label for="listenPort">
+                <span>VPN Port (UDP)</span>
+                <input id="listenPort" type="number" value="51820" />
+              </label>
+              <div class="actions">
+                <button id="saveServerBtn" class="btn primary" type="button">Save Server Info</button>
+                <span id="serverStatus" class="status-text" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div id="serverBootstrapBox" class="bootstrap-box hidden">
+              <div class="bootstrap-head">
+                <strong>Ready-to-Run Server Config (<code>/etc/wireguard/wg0.conf</code>)</strong>
+                <div class="actions">
+                  <button id="copyWg0Btn" class="btn small" type="button">Copy wg0.conf</button>
+                  <button id="copyOneLinerBtn" class="btn small" type="button">Copy 1-Line Linux Setup</button>
+                </div>
+              </div>
+              <pre id="serverWg0Preview" class="peer-conf"></pre>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <h3>Optional — 1-Click Vultr Cloud Deploy</h3>
+            <p class="muted">Only needed if you want VeloWire to auto-create a Vultr VPS and open <code>UDP 51820</code> for you.</p>
             <div class="form-stack">
               <label for="vultrKey">
-                <span>Vultr API Key (Personal Access Token)</span>
-                <input id="vultrKey" type="password" placeholder="Paste your Vultr API Key here" autocomplete="off" />
+                <span>Vultr API Key <em>(optional)</em></span>
+                <input id="vultrKey" type="password" placeholder="Leave blank if using your own free server" autocomplete="off" />
               </label>
               <label for="region">
                 <span>Server Location (Region)</span>
@@ -221,34 +264,8 @@
                 </select>
               </label>
               <div class="actions">
-                <button id="deployBtn" class="btn primary" type="button">Create My VPN Server (Vultr)</button>
+                <button id="deployBtn" class="btn" type="button">Deploy Ubuntu 24.04 on Vultr</button>
                 <span id="deployStatus" class="status-text" aria-live="polite"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="subcard">
-            <h3>Option B — Server Connection Details</h3>
-            <p class="muted">Filled automatically after Vultr deploy, or type your own Ubuntu server's IP and key.</p>
-            <div id="ipWarning" class="warn-banner hidden" role="alert">
-              Replace <code>YOUR_VULTR_IP</code> with your real server IP before scanning QR codes or downloading configs.
-            </div>
-            <div class="form-stack">
-              <label for="endpointIp">
-                <span>Server Public IP Address</span>
-                <input id="endpointIp" placeholder="e.g. 203.0.113.10" />
-              </label>
-              <label for="serverPub">
-                <span>Server WireGuard Public Key</span>
-                <input id="serverPub" placeholder="Base64 WireGuard public key" />
-              </label>
-              <label for="listenPort">
-                <span>VPN Port (UDP)</span>
-                <input id="listenPort" type="number" value="51820" />
-              </label>
-              <div class="actions">
-                <button id="saveServerBtn" class="btn" type="button">Save Server Info</button>
-                <span id="serverStatus" class="status-text" aria-live="polite"></span>
               </div>
             </div>
           </div>
