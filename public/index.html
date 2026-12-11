@@ -3,104 +3,381 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VeloWire — Private WireGuard VPN &amp; Vultr Provisioner</title>
+  <title>VeloWire — Private WireGuard VPN Studio</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <header class="hdr">
-    <div class="brand">
-      <span class="brand-dot" aria-hidden="true"></span>
-      <span>VeloWire</span>
-      <span class="tag">WIREGUARD STUDIO</span>
-    </div>
-    <span class="sub">Zero logs · Self-hosted · UDP 51820</span>
-  </header>
+  <a class="skip-link" href="#workspace">Skip to main controls</a>
 
-  <main class="grid">
-    <!-- 1. Vultr Cloud Provisioner & Server Endpoint -->
-    <section class="card">
-      <h2>1. Vultr Server &amp; Firewall (UDP 51820)</h2>
-      <div class="row2">
-        <label>
-          <span>Vultr API Key (optional for auto-deploy)</span>
-          <input id="vultrKey" type="password" placeholder="Uses VULTR_API_KEY env or paste here" />
-        </label>
-        <label>
-          <span>Region</span>
-          <select id="region">
-            <option value="ewr">New Jersey (ewr)</option>
-            <option value="lhr">London (lhr)</option>
-            <option value="fra">Frankfurt (fra)</option>
-            <option value="sgp">Singapore (sgp)</option>
-            <option value="nrt">Tokyo (nrt)</option>
-            <option value="bom">Mumbai (bom)</option>
-            <option value="syd">Sydney (syd)</option>
-          </select>
-        </label>
-      </div>
-      <div class="actions">
-        <button id="deployBtn" class="btn primary">Deploy Ubuntu 24.04 on Vultr</button>
-        <span id="deployStatus" class="muted"></span>
+  <div class="app-shell">
+    <!-- Global Header (Consistent Navigation & Status - WCAG 3.2.6) -->
+    <header class="hdr" role="banner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="currentColor" stroke-width="2" fill="rgba(56,189,248,0.16)"/>
+            <path d="M9 12.2L11.2 14.4L15.5 9.8" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">VeloWire</span>
+          <span class="brand-sub">Private WireGuard Control Plane</span>
+        </div>
       </div>
 
-      <div class="divider"></div>
-      <div class="row3">
-        <label>
-          <span>Server Public IP</span>
-          <input id="endpointIp" placeholder="203.0.113.10" />
-        </label>
-        <label>
-          <span>Server Public Key</span>
-          <input id="serverPub" placeholder="Base64 WireGuard public key" />
-        </label>
-        <label>
-          <span>UDP Port</span>
-          <input id="listenPort" type="number" value="51820" />
-        </label>
+      <div class="hdr-status" aria-live="polite">
+        <span id="globalBadge" class="status-badge standby">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span id="globalBadgeText">STANDBY · NO SERVER IP</span>
+        </span>
+        <button id="quickGuideBtn" class="btn ghost small" type="button">How to Use</button>
       </div>
-      <div class="actions">
-        <button id="saveServerBtn" class="btn">Save Server Endpoint</button>
+    </header>
+
+    <!-- HERO: Live Architecture Visualizer + Anime Cyber-Operator Mascot -->
+    <section class="hero-stage" aria-label="Live VPN Data Flow Visualization">
+      <div class="stage-grid">
+        <!-- Anime Cyber-Operator Character Card -->
+        <div class="mascot-card">
+          <div class="mascot-avatar" id="mascotAvatar" aria-hidden="true">
+            <!-- Original Inline SVG Cartoon/Anime Cyber-Operator -->
+            <svg viewBox="0 0 160 160" width="136" height="136" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bgGlow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#10B981" stop-opacity="0.18"/>
+                </linearGradient>
+                <linearGradient id="jacketGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1E293B"/>
+                  <stop offset="100%" stop-color="#0F172A"/>
+                </linearGradient>
+                <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#38BDF8"/>
+                  <stop offset="100%" stop-color="#34D399"/>
+                </linearGradient>
+              </defs>
+              <circle cx="80" cy="80" r="74" fill="url(#bgGlow)" stroke="rgba(56,189,248,0.35)" stroke-width="2"/>
+              <!-- Hair Back -->
+              <path d="M40 72 C36 42, 56 24, 80 24 C104 24, 124 42, 120 72 L124 94 L36 94 Z" fill="#1E2438"/>
+              <!-- Jacket / Shoulders -->
+              <path d="M36 144 C38 118, 56 110, 80 110 C104 110, 122 118, 124 144 Z" fill="url(#jacketGrad)" stroke="#38BDF8" stroke-width="1.5"/>
+              <path d="M68 110 L80 128 L92 110" fill="none" stroke="#34D399" stroke-width="2"/>
+              <!-- Neck & Face -->
+              <rect x="72" y="96" width="16" height="16" rx="6" fill="#FDE2C8"/>
+              <path d="M50 64 C50 44, 110 44, 110 64 C110 90, 96 104, 80 104 C64 104, 50 90, 50 64 Z" fill="#FFE8D6"/>
+              <!-- Blush -->
+              <ellipse cx="60" cy="82" rx="5" ry="2.5" fill="#FDA4AF" opacity="0.55"/>
+              <ellipse cx="100" cy="82" rx="5" ry="2.5" fill="#FDA4AF" opacity="0.55"/>
+              <!-- Anime Eyes -->
+              <ellipse cx="66" cy="73" rx="5.5" ry="6.5" fill="#0F172A"/>
+              <circle cx="64.5" cy="71" r="2" fill="#FFFFFF"/>
+              <circle cx="67.5" cy="75.5" r="1" fill="#38BDF8"/>
+              <ellipse cx="94" cy="73" rx="5.5" ry="6.5" fill="#0F172A"/>
+              <circle cx="92.5" cy="71" r="2" fill="#FFFFFF"/>
+              <circle cx="95.5" cy="75.5" r="1" fill="#38BDF8"/>
+              <!-- Smile -->
+              <path id="mascotMouth" d="M74 88 Q80 93 86 88" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+              <!-- Hair Bangs -->
+              <path d="M44 62 C48 36, 72 28, 86 30 C104 32, 116 46, 116 64 C108 50, 98 48, 88 58 C82 46, 70 46, 62 58 C56 48, 48 52, 44 62 Z" fill="#28314E"/>
+              <!-- Cyber Headset + Glowing Visor Band -->
+              <rect x="38" y="60" width="9" height="26" rx="4" fill="#334155" stroke="#38BDF8" stroke-width="1.5"/>
+              <rect x="113" y="60" width="9" height="26" rx="4" fill="#334155" stroke="#38BDF8" stroke-width="1.5"/>
+              <path d="M42 60 C42 28, 118 28, 118 60" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+              <rect x="52" y="55" width="56" height="8" rx="4" fill="url(#visorGrad)" opacity="0.88"/>
+              <!-- Tiny Antenna -->
+              <line x1="118" y1="60" x2="128" y2="42" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="128" cy="41" r="3" fill="#34D399"/>
+            </svg>
+          </div>
+          <div class="mascot-speech">
+            <span class="mascot-name">KIKO // NET-OP</span>
+            <p id="mascotText">Welcome! Pick a cloud region to deploy your VPN, or enter your server IP to start.</p>
+          </div>
+        </div>
+
+        <!-- Live Tech Devices & Data Flow Diagram -->
+        <div class="flow-panel">
+          <div class="flow-header">
+            <div>
+              <h2>Live Encrypted Data Flow</h2>
+              <p class="muted">Real-time view of how your devices route traffic through WireGuard &amp; Vultr.</p>
+            </div>
+            <div class="flow-pills">
+              <span class="chip" id="flowCipherChip">ChaCha20 · Curve25519</span>
+              <span class="chip" id="flowModeChip">Mode: Full Tunnel</span>
+            </div>
+          </div>
+
+          <div class="flow-diagram" role="img" aria-label="Diagram showing data flowing from your devices through an encrypted WireGuard tunnel to your Vultr cloud server and the internet">
+            <!-- Node 1: User Devices -->
+            <div class="flow-node">
+              <div class="node-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="4" width="13" height="10" rx="2" stroke="#38BDF8" stroke-width="1.8"/>
+                  <path d="M1 17H18" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+                  <rect x="16" y="9" width="6" height="11" rx="1.5" fill="#0B1220" stroke="#34D399" stroke-width="1.8"/>
+                </svg>
+              </div>
+              <strong id="nodeDevicesTitle">Your Devices</strong>
+              <span id="nodeDevicesMeta" class="node-meta">0 peers configured</span>
+            </div>
+
+            <!-- Animated Tunnel Pipe 1 -->
+            <div class="flow-pipe encrypted">
+              <div class="pipe-label">Encrypted Tunnel (UDP <span id="flowPort">51820</span>)</div>
+              <div class="pipe-track">
+                <span class="packet p1"></span>
+                <span class="packet p2"></span>
+                <span class="packet p3"></span>
+              </div>
+              <div id="splitBypassBadge" class="split-bypass hidden">Direct bypass active for non-CIDR traffic</div>
+            </div>
+
+            <!-- Node 2: Vultr Cloud Server -->
+            <div class="flow-node server-node">
+              <div class="node-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="3" width="18" height="7" rx="2" stroke="#34D399" stroke-width="1.8"/>
+                  <rect x="3" y="14" width="18" height="7" rx="2" stroke="#38BDF8" stroke-width="1.8"/>
+                  <circle cx="7" cy="6.5" r="1" fill="#34D399"/>
+                  <circle cx="7" cy="17.5" r="1" fill="#38BDF8"/>
+                </svg>
+              </div>
+              <strong>Vultr Cloud Node</strong>
+              <span id="nodeServerMeta" class="node-meta">IP not set</span>
+            </div>
+
+            <!-- Animated Tunnel Pipe 2 -->
+            <div class="flow-pipe exit">
+              <div class="pipe-label">NAT &amp; Clean Egress</div>
+              <div class="pipe-track">
+                <span class="packet p1"></span>
+                <span class="packet p2"></span>
+              </div>
+            </div>
+
+            <!-- Node 3: Public Internet -->
+            <div class="flow-node">
+              <div class="node-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="#A78BFA" stroke-width="1.8"/>
+                  <path d="M3.5 12H20.5M12 3C14.5 6 14.5 18 12 21M12 3C9.5 6 9.5 18 12 21" stroke="#A78BFA" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <strong>Public Internet</strong>
+              <span id="nodeExitMeta" class="node-meta">Run IP check to verify</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 2. Before / After IP & Latency Comparator -->
-    <section class="card">
-      <h2>2. Public IP &amp; Latency Proof (Before vs After)</h2>
-      <div class="actions">
-        <button id="checkBeforeBtn" class="btn">Check IP (VPN Off)</button>
-        <button id="checkAfterBtn" class="btn primary">Check IP (VPN On)</button>
-      </div>
-      <div class="compare-grid">
-        <div class="stat-box" id="beforeBox">
-          <span class="stat-label">BEFORE VPN</span>
-          <strong id="beforeIp">—</strong>
-          <span id="beforeMeta" class="muted">Click "Check IP (VPN Off)" first</span>
-        </div>
-        <div class="stat-box" id="afterBox">
-          <span class="stat-label">AFTER VPN</span>
-          <strong id="afterIp">—</strong>
-          <span id="afterMeta" class="muted">Connect phone/PC, then click "Check IP (VPN On)"</span>
-        </div>
-      </div>
-    </section>
+    <!-- Accessible Tab Navigation (WCAG 2.2) -->
+    <nav class="tab-bar" role="tablist" aria-label="VPN Setup Steps">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-server" id="tabBtn-server" data-tab="server">
+        <span class="tab-num">1</span> Cloud Server
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-devices" id="tabBtn-devices" data-tab="devices">
+        <span class="tab-num">2</span> Devices &amp; QR
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-proof" id="tabBtn-proof" data-tab="proof">
+        <span class="tab-num">3</span> Live IP Proof
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-manual" id="tabBtn-manual" data-tab="manual">
+        <span class="tab-num">?</span> Easy Manual &amp; API Key
+      </button>
+    </nav>
 
-    <!-- 3. Multi-Peer Manager, Split Tunnel & QR Codes -->
-    <section class="card span2">
-      <div class="card-head">
-        <h2>3. Client Peers, Split Tunnelling &amp; Mobile QR</h2>
-        <div class="inline-form">
-          <input id="peerName" placeholder="Device name (e.g. iPhone, Laptop)" />
-          <select id="tunnelMode">
-            <option value="full">Full Tunnel (0.0.0.0/0)</option>
-            <option value="split">Split Tunnel (Custom CIDRs)</option>
-          </select>
-          <input id="splitCidrs" placeholder="1.1.1.1/32, 8.8.8.8/32" />
-          <button id="addPeerBtn" class="btn primary">+ Add Peer</button>
+    <!-- Main Workspace -->
+    <main id="workspace" class="workspace">
+      <!-- TAB 1: Cloud Server -->
+      <section id="tab-server" class="card tab-panel" role="tabpanel" aria-labelledby="tabBtn-server">
+        <div class="panel-head">
+          <div>
+            <h2>Step 1: Set Up Your VPN Server</h2>
+            <p class="muted">Deploy a new Ubuntu 24.04 server on Vultr in one click, or enter your own server's details below.</p>
+          </div>
         </div>
-      </div>
-      <div id="peersList" class="peers-grid"></div>
-    </section>
-  </main>
+
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>Option A — 1-Click Vultr Cloud Deploy</h3>
+            <p class="muted">VeloWire automatically creates your server, opens <code>UDP 51820</code>, and installs WireGuard.</p>
+            <div class="form-stack">
+              <label for="vultrKey">
+                <span>Vultr API Key (Personal Access Token)</span>
+                <input id="vultrKey" type="password" placeholder="Paste your Vultr API Key here" autocomplete="off" />
+              </label>
+              <label for="region">
+                <span>Server Location (Region)</span>
+                <select id="region">
+                  <option value="ewr">USA — New Jersey (ewr)</option>
+                  <option value="lhr">UK — London (lhr)</option>
+                  <option value="fra">Germany — Frankfurt (fra)</option>
+                  <option value="sgp">Singapore (sgp)</option>
+                  <option value="nrt">Japan — Tokyo (nrt)</option>
+                  <option value="bom">India — Mumbai (bom)</option>
+                  <option value="syd">Australia — Sydney (syd)</option>
+                </select>
+              </label>
+              <div class="actions">
+                <button id="deployBtn" class="btn primary" type="button">Create My VPN Server (Vultr)</button>
+                <span id="deployStatus" class="status-text" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <h3>Option B — Server Connection Details</h3>
+            <p class="muted">Filled automatically after Vultr deploy, or type your own Ubuntu server's IP and key.</p>
+            <div id="ipWarning" class="warn-banner hidden" role="alert">
+              Replace <code>YOUR_VULTR_IP</code> with your real server IP before scanning QR codes or downloading configs.
+            </div>
+            <div class="form-stack">
+              <label for="endpointIp">
+                <span>Server Public IP Address</span>
+                <input id="endpointIp" placeholder="e.g. 203.0.113.10" />
+              </label>
+              <label for="serverPub">
+                <span>Server WireGuard Public Key</span>
+                <input id="serverPub" placeholder="Base64 WireGuard public key" />
+              </label>
+              <label for="listenPort">
+                <span>VPN Port (UDP)</span>
+                <input id="listenPort" type="number" value="51820" />
+              </label>
+              <div class="actions">
+                <button id="saveServerBtn" class="btn" type="button">Save Server Info</button>
+                <span id="serverStatus" class="status-text" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Devices & QR -->
+      <section id="tab-devices" class="card tab-panel hidden" role="tabpanel" aria-labelledby="tabBtn-devices">
+        <div class="panel-head">
+          <div>
+            <h2>Step 2: Add Your Phone, Laptop, or Tablet</h2>
+            <p class="muted">Each device gets its own private Curve25519 key, mobile QR code, and downloadable <code>.conf</code> file.</p>
+          </div>
+        </div>
+
+        <div class="add-peer-bar">
+          <label class="grow" for="peerName">
+            <span>Device Name</span>
+            <input id="peerName" placeholder="e.g. My iPhone, Work Laptop" />
+          </label>
+          <label for="tunnelMode">
+            <span>VPN Routing Mode</span>
+            <select id="tunnelMode">
+              <option value="full">Full Tunnel — Protect all traffic (Recommended)</option>
+              <option value="split">Split Tunnel — Only specific IPs</option>
+            </select>
+          </label>
+          <label id="splitCidrsWrap" class="hidden" for="splitCidrs">
+            <span>Only route these IPs (CIDRs)</span>
+            <input id="splitCidrs" placeholder="1.1.1.1/32, 8.8.8.8/32" />
+          </label>
+          <button id="addPeerBtn" class="btn primary align-end" type="button">+ Add Device</button>
+        </div>
+        <div id="peerStatus" class="status-text" aria-live="polite"></div>
+
+        <div id="peersList" class="peers-grid"></div>
+      </section>
+
+      <!-- TAB 3: Live IP Proof -->
+      <section id="tab-proof" class="card tab-panel hidden" role="tabpanel" aria-labelledby="tabBtn-proof">
+        <div class="panel-head">
+          <div>
+            <h2>Step 3: Verify Your Public IP &amp; Latency</h2>
+            <p class="muted">Compare your real IP and ping before and after turning on WireGuard on your device.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="checkBeforeBtn" class="btn" type="button">1. Check IP (VPN Off)</button>
+          <button id="checkAfterBtn" class="btn primary" type="button">2. Check IP (VPN On)</button>
+        </div>
+
+        <div class="compare-grid">
+          <div class="stat-box" id="beforeBox">
+            <span class="stat-label">BEFORE VPN (NORMAL INTERNET)</span>
+            <strong id="beforeIp">—</strong>
+            <span id="beforeMeta" class="muted">Turn VPN off, then click "1. Check IP (VPN Off)"</span>
+          </div>
+          <div class="stat-box" id="afterBox">
+            <span class="stat-label">AFTER VPN (PROTECTED)</span>
+            <strong id="afterIp">—</strong>
+            <span id="afterMeta" class="muted">Turn VPN on, then click "2. Check IP (VPN On)"</span>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <strong>Tip:</strong> If both IPs look the same, make sure WireGuard is switched <b>On</b> on your device and you are using <b>Full Tunnel</b> mode.
+        </div>
+      </section>
+
+      <!-- TAB 4: Easy Manual & API Key Guide -->
+      <section id="tab-manual" class="card tab-panel hidden" role="tabpanel" aria-labelledby="tabBtn-manual">
+        <div class="panel-head">
+          <div>
+            <h2>Easy Manual &amp; Vultr API Key Guide</h2>
+            <p class="muted">Everything explained in plain, simple language.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div>
+              <strong>Get a VPN Server</strong>
+              <p class="muted">
+                <strong>Auto way:</strong> Paste a <b>Vultr API Key</b>, pick a country, and click <b>Create My VPN Server</b>.<br />
+                <strong>Manual way:</strong> Already have a server? Skip the API key and enter your server's IP &amp; Public Key.
+              </p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div>
+              <strong>Add Your Phone or PC</strong>
+              <p class="muted">
+                Go to <b>2. Devices &amp; QR</b>, type a device name, and click <b>+ Add Device</b>.
+                Install the free <b>WireGuard</b> app, then scan the QR code (phone) or download the <code>.conf</code> file (PC/Mac).
+              </p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div>
+              <strong>Test Your Connection</strong>
+              <p class="muted">
+                Open <b>3. Live IP Proof</b>, click <b>Check IP (VPN Off)</b>, turn on WireGuard on your device, then click <b>Check IP (VPN On)</b>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="help-box">
+          <h3>Where do I get a Vultr API Key, and why do I need it?</h3>
+          <p class="muted">
+            <strong>Why do we need it?</strong> The API key lets VeloWire automatically rent a small Ubuntu cloud server on your Vultr account, open <code>UDP 51820</code> in the firewall, and install WireGuard in one click. <em>If you already have your own server, you do not need an API key.</em>
+          </p>
+          <ol class="guide-list">
+            <li>Sign in or create an account at <a href="https://my.vultr.com/settings/#settingsapi" target="_blank" rel="noopener noreferrer">my.vultr.com/settings/#settingsapi</a>.</li>
+            <li>Click <strong>Enable API</strong> (if not enabled yet).</li>
+            <li>Copy your <strong>Personal Access Token</strong> (that is your API key).</li>
+            <li>Scroll down to <strong>Access Control</strong> and add your current IP (or allow <code>0.0.0.0/0</code>) so your computer can connect to Vultr.</li>
+            <li>Paste the key into <strong>1. Cloud Server</strong> (or save it in <code>.env</code> as <code>VULTR_API_KEY=...</code>).</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script src="/app.js"></script>
 </body>
