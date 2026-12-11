@@ -437,6 +437,45 @@ input, select {
   font-size: 0.82rem;
 }
 
+.verdict-banner {
+  background: var(--recess);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.verdict-banner.ok {
+  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #A7F3D0;
+}
+.verdict-banner.warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.stat-box.ok { border-color: rgba(52, 211, 153, 0.55); }
+.stat-box.warn { border-color: var(--warn-border); }
+.btn.success {
+  background: linear-gradient(180deg, #34D399 0%, #059669 100%);
+  border-color: #6EE7B7;
+  color: #022C22;
+  font-weight: 700;
+}
+.btn.warning {
+  background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+  border-color: #FDE68A;
+  color: #1F1200;
+  font-weight: 700;
+}
+.status-badge.warn {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
 .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
 .stat-box {
   background: var(--recess);

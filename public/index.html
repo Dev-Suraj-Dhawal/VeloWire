@@ -311,28 +311,36 @@
             <h2>Step 3: Verify Your Public IP &amp; Latency</h2>
             <p class="muted">Compare your real IP and ping before and after turning on WireGuard on your device.</p>
           </div>
+          <span id="proofBadge" class="status-badge standby" aria-live="polite">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span id="proofBadgeText">STEP 1: CHECK BASELINE</span>
+          </span>
+        </div>
+
+        <div id="proofVerdict" class="verdict-banner">
+          Start with <b>1. Check IP (VPN Off)</b> while WireGuard is turned off, then turn WireGuard <b>On</b> and click <b>2. Check IP (VPN On)</b>.
         </div>
 
         <div class="actions">
-          <button id="checkBeforeBtn" class="btn" type="button">1. Check IP (VPN Off)</button>
-          <button id="checkAfterBtn" class="btn primary" type="button">2. Check IP (VPN On)</button>
+          <button id="checkBeforeBtn" class="btn primary" type="button">1. Check IP (VPN Off)</button>
+          <button id="checkAfterBtn" class="btn" type="button">2. Check IP (VPN On)</button>
         </div>
 
         <div class="compare-grid">
           <div class="stat-box" id="beforeBox">
-            <span class="stat-label">BEFORE VPN (NORMAL INTERNET)</span>
+            <span class="stat-label" id="beforeLabel">BEFORE VPN (NORMAL INTERNET)</span>
             <strong id="beforeIp">—</strong>
             <span id="beforeMeta" class="muted">Turn VPN off, then click "1. Check IP (VPN Off)"</span>
           </div>
           <div class="stat-box" id="afterBox">
-            <span class="stat-label">AFTER VPN (PROTECTED)</span>
+            <span class="stat-label" id="afterLabel">AFTER VPN (WAITING FOR TEST)</span>
             <strong id="afterIp">—</strong>
             <span id="afterMeta" class="muted">Turn VPN on, then click "2. Check IP (VPN On)"</span>
           </div>
         </div>
 
         <div class="tip-box">
-          <strong>Tip:</strong> If both IPs look the same, make sure WireGuard is switched <b>On</b> on your device and you are using <b>Full Tunnel</b> mode.
+          <strong>Tip:</strong> If both IPs look the same, WireGuard is either <b>Off</b> on your device, your server isn't running yet, or you are using <b>Split Tunnel</b> mode.
         </div>
       </section>
 

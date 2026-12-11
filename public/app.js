@@ -39,6 +39,66 @@ function renderCheck(prefix, item) {
   $(`${prefix}Meta`).textContent = `${item.city}, ${item.country} · ${item.isp} · ${item.latencyMs}ms`;
 }
 
+function updateProofState(checks) {
+  const before = checks?.before;
+  const after = checks?.after;
+  const beforeBtn = $('checkBeforeBtn');
+  const afterBtn = $('checkAfterBtn');
+  const badge = $('proofBadge');
+  const badgeText = $('proofBadgeText');
+  const verdict = $('proofVerdict');
+  const afterBox = $('afterBox');
+  const afterLabel = $('afterLabel');
+
+  afterBox.className = 'stat-box';
+  verdict.className = 'verdict-banner';
+
+  if (!before) {
+    beforeBtn.className = 'btn primary';
+    beforeBtn.textContent = '1. Check IP (VPN Off)';
+    afterBtn.className = 'btn';
+    afterBtn.textContent = '2. Check IP (VPN On)';
+    badge.className = 'status-badge standby';
+    badgeText.textContent = 'STEP 1: CHECK BASELINE';
+    afterLabel.textContent = 'AFTER VPN (WAITING FOR TEST)';
+    verdict.innerHTML = 'Start with <b>1. Check IP (VPN Off)</b> while WireGuard is turned off, then turn WireGuard <b>On</b> and click <b>2. Check IP (VPN On)</b>.';
+    return;
+  }
+
+  beforeBtn.className = 'btn';
+  beforeBtn.textContent = `✓ Baseline: ${before.ip} (Re-check Off)`;
+
+  if (!after) {
+    afterBtn.className = 'btn primary';
+    afterBtn.textContent = '2. Check IP (VPN On)';
+    badge.className = 'status-badge standby';
+    badgeText.textContent = 'STEP 2: TURN VPN ON & TEST';
+    afterLabel.textContent = 'AFTER VPN (READY TO TEST)';
+    verdict.innerHTML = `Baseline IP saved (<code>${before.ip}</code>). Now switch WireGuard <b>On</b> on your device and click <b>2. Check IP (VPN On)</b>.`;
+    return;
+  }
+
+  if (after.ip !== before.ip) {
+    afterBtn.className = 'btn success';
+    afterBtn.textContent = `✓ VPN Active: ${after.ip} (Re-test)`;
+    badge.className = 'status-badge ready';
+    badgeText.textContent = 'VPN ACTIVE · IP CHANGED';
+    afterBox.className = 'stat-box ok';
+    afterLabel.textContent = 'AFTER VPN (ACTIVE · PROTECTED)';
+    verdict.className = 'verdict-banner ok';
+    verdict.innerHTML = `<b>VPN is working!</b> Your public IP changed from <code>${before.ip}</code> (${before.country}) to <code>${after.ip}</code> (${after.country}).`;
+  } else {
+    afterBtn.className = 'btn warning';
+    afterBtn.textContent = `⚠ Same IP (${after.ip}) — Retry`;
+    badge.className = 'status-badge warn';
+    badgeText.textContent = 'VPN OFF / NOT ROUTED';
+    afterBox.className = 'stat-box warn';
+    afterLabel.textContent = 'AFTER VPN (SAME IP — NOT ROUTED)';
+    verdict.className = 'verdict-banner warn';
+    verdict.innerHTML = `<b>VPN is NOT active yet:</b> both checks returned <code>${after.ip}</code>. Make sure your server is running and WireGuard is switched <b>On</b> in Full Tunnel mode, then retry.`;
+  }
+}
+
 function updateSplitVisibility() {
   const isSplit = $('tunnelMode').value === 'split';
   $('splitCidrsWrap').classList.toggle('hidden', !isSplit);
@@ -192,6 +252,7 @@ async function refresh() {
   updateIpWarning(state.server.endpointIp);
   renderCheck('before', state.checks?.before);
   renderCheck('after', state.checks?.after);
+  updateProofState(state.checks);
   renderPeers(state.peers || []);
   updateLiveStage(state);
   if (state.serverConfigPreview) {
@@ -289,15 +350,29 @@ $('addPeerBtn').onclick = async () => {
 };
 
 $('checkBeforeBtn').onclick = async () => {
+  const btn = $('checkBeforeBtn');
+  btn.disabled = true;
+  btn.textContent = 'Checking VPN Off IP…';
   $('beforeMeta').textContent = 'Checking your current IP…';
-  await api('/api/netcheck?tag=before');
-  await refresh();
+  try {
+    await api('/api/netcheck?tag=before');
+    await refresh();
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 $('checkAfterBtn').onclick = async () => {
+  const btn = $('checkAfterBtn');
+  btn.disabled = true;
+  btn.textContent = 'Checking VPN On IP…';
   $('afterMeta').textContent = 'Checking your VPN IP…';
-  await api('/api/netcheck?tag=after');
-  await refresh();
+  try {
+    await api('/api/netcheck?tag=after');
+    await refresh();
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 $('deployBtn').onclick = async () => {
