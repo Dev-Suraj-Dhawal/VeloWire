@@ -60,7 +60,21 @@ export function startWebServer(port = PORT): void {
         sendJson(res, 200, {
           ...state,
           peers,
+          vultrEnvConfigured: Boolean(process.env.VULTR_API_KEY),
           serverConfigPreview: buildServerConfig(state.server, '<SERVER_PRIVATE_KEY_ON_HOST>', state.peers),
+        });
+        return;
+      }
+
+      if (method === 'POST' && path === '/api/server/keygen') {
+        const state = loadState();
+        const keys = generateWireGuardKeyPair();
+        state.server.publicKey = keys.publicKey;
+        saveState(state);
+        sendJson(res, 200, {
+          publicKey: keys.publicKey,
+          privateKey: keys.privateKey,
+          serverConfig: buildServerConfig(state.server, keys.privateKey, state.peers),
         });
         return;
       }
