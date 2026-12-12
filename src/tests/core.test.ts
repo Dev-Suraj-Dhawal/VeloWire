@@ -11,6 +11,7 @@ import {
   isValidWireGuardKey,
   validateCidrList,
 } from '../core/validate.js';
+import { parseWgDump } from '../core/wgstatus.js';
 
 const SAMPLE_SERVER: ServerSpec = {
   endpointIp: '203.0.113.42',
@@ -113,4 +114,17 @@ test('validators reject malformed keys, ports, hosts, and CIDRs', () => {
     valid: ['1.1.1.1/32'],
     invalid: ['bad-cidr'],
   });
+});
+
+test('parseWgDump parses peer telemetry from wg show all dump output', () => {
+  const sample = [
+    'wg0\tprivkey\tpubkey\t51820\toff',
+    'wg0\tpeerPubA\t(none)\t203.0.113.5:51234\t10.66.66.2/32\t1700000100\t1024\t2048\t25',
+  ].join('\n');
+  const peers = parseWgDump(sample);
+  assert.equal(peers.length, 1);
+  assert.equal(peers[0]?.iface, 'wg0');
+  assert.equal(peers[0]?.publicKey, 'peerPubA');
+  assert.equal(peers[0]?.rxBytes, 1024);
+  assert.equal(peers[0]?.txBytes, 2048);
 });

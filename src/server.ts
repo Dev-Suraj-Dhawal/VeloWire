@@ -14,6 +14,7 @@ import {
   isValidWireGuardKey,
   validateCidrList,
 } from './core/validate.js';
+import { probeWireGuardHost } from './core/wgstatus.js';
 import { deployUbuntuWireGuardInstance, ensureWireGuardFirewall, getInstance, listRegions } from './vultr/client.js';
 
 const ROOT_DIR = join(fileURLToPath(import.meta.url), '..', '..');
@@ -159,6 +160,23 @@ export function startWebServer(port = PORT): void {
         return;
       }
 
+      if (method === 'POST' && path.startsWith('/api/peers/') && path.endsWith('/rotate')) {
+        const id = path.slice('/api/peers/'.length, -'/rotate'.length);
+        const state = loadState();
+        const peer = state.peers.find(p => p.id === id);
+        if (!peer) {
+          sendJson(res, 404, { error: 'Peer not found' });
+          return;
+        }
+        const keys = generateWireGuardKeyPair();
+        peer.publicKey = keys.publicKey;
+        peer.privateKey = keys.privateKey;
+        saveState(state);
+        const config = buildClientConfig(peer, state.server);
+        sendJson(res, 200, { peer: { ...peer, config, qrSvg: renderQrSvg(config) } });
+        return;
+      }
+
       if (method === 'PATCH' && path.startsWith('/api/peers/')) {
         const id = path.slice('/api/peers/'.length);
         const body = await readBody<{ tunnelMode?: TunnelMode; splitCidrs?: string[]; name?: string }>(req);
@@ -209,6 +227,12 @@ export function startWebServer(port = PORT): void {
         state.checks = {};
         saveState(state);
         sendJson(res, 200, { ok: true, checks: state.checks });
+        return;
+      }
+
+      if (method === 'GET' && path === '/api/wg-status') {
+        const status = await probeWireGuardHost();
+        sendJson(res, 200, status);
         return;
       }
 
