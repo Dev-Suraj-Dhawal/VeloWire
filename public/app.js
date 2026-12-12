@@ -300,6 +300,15 @@ $('copyWg0Btn').onclick = async () => {
   setTimeout(() => { $('copyWg0Btn').textContent = 'Copy wg0.conf'; }, 1500);
 };
 
+$('downloadWg0Btn').onclick = () => {
+  const txt = $('serverWg0Preview').textContent;
+  const blob = new Blob([txt], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'wg0.conf';
+  a.click();
+};
+
 $('copyOneLinerBtn').onclick = async () => {
   const wg0 = $('serverWg0Preview').textContent;
   const cmd = [
@@ -373,6 +382,15 @@ $('checkAfterBtn').onclick = async () => {
   } finally {
     btn.disabled = false;
   }
+};
+
+$('resetChecksBtn').onclick = async () => {
+  await api('/api/netcheck', { method: 'DELETE' });
+  $('beforeIp').textContent = '—';
+  $('beforeMeta').textContent = 'Turn VPN off, then click "1. Check IP (VPN Off)"';
+  $('afterIp').textContent = '—';
+  $('afterMeta').textContent = 'Turn VPN on, then click "2. Check IP (VPN On)"';
+  await refresh();
 };
 
 $('deployBtn').onclick = async () => {
