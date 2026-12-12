@@ -229,6 +229,15 @@ function renderPeers(peers) {
       a.click();
     };
 
+    const rotateBtn = document.createElement('button');
+    rotateBtn.className = 'btn small';
+    rotateBtn.textContent = 'Rotate Key';
+    rotateBtn.onclick = async () => {
+      await api(`/api/peers/${p.id}/rotate`, { method: 'POST' });
+      setStatus('peerStatus', `Rotated keys for "${p.name}". Re-scan QR or re-download .conf.`, 'ok');
+      await refresh();
+    };
+
     const delBtn = document.createElement('button');
     delBtn.className = 'btn small danger';
     delBtn.textContent = 'Remove';
@@ -237,7 +246,7 @@ function renderPeers(peers) {
       await refresh();
     };
 
-    actions.append(toggleBtn, copyBtn, dlBtn, delBtn);
+    actions.append(toggleBtn, copyBtn, dlBtn, rotateBtn, delBtn);
     info.append(title, pre, actions);
     card.append(qr, info);
     list.append(card);
