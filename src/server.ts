@@ -8,6 +8,12 @@ import { buildClientConfig, buildServerConfig, type PeerSpec, type TunnelMode } 
 import { generateWireGuardKeyPair } from './core/keys.js';
 import { renderQrSvg } from './core/qr.js';
 import { loadState, nextPeerAddress, saveState } from './core/store.js';
+import {
+  isValidEndpointHost,
+  isValidPort,
+  isValidWireGuardKey,
+  validateCidrList,
+} from './core/validate.js';
 import { deployUbuntuWireGuardInstance, ensureWireGuardFirewall, getInstance, listRegions } from './vultr/client.js';
 
 const ROOT_DIR = join(fileURLToPath(import.meta.url), '..', '..');
@@ -87,9 +93,30 @@ export function startWebServer(port = PORT): void {
           wanInterface?: string;
         }>(req);
         const state = loadState();
-        if (body.endpointIp) state.server.endpointIp = body.endpointIp.trim();
-        if (body.listenPort) state.server.listenPort = Number(body.listenPort);
-        if (body.publicKey) state.server.publicKey = body.publicKey.trim();
+        if (body.endpointIp !== undefined) {
+          const ip = body.endpointIp.trim();
+          if (!isValidEndpointHost(ip)) {
+            sendJson(res, 400, { error: 'Invalid Server IP or hostname' });
+            return;
+          }
+          state.server.endpointIp = ip;
+        }
+        if (body.listenPort !== undefined) {
+          const portNum = Number(body.listenPort);
+          if (!isValidPort(portNum)) {
+            sendJson(res, 400, { error: 'UDP port must be an integer between 1 and 65535' });
+            return;
+          }
+          state.server.listenPort = portNum;
+        }
+        if (body.publicKey !== undefined) {
+          const pub = body.publicKey.trim();
+          if (!isValidWireGuardKey(pub)) {
+            sendJson(res, 400, { error: 'Invalid WireGuard public key (expected 44-char Base64 Curve25519 key)' });
+            return;
+          }
+          state.server.publicKey = pub;
+        }
         if (body.wanInterface) state.server.wanInterface = body.wanInterface.trim();
         saveState(state);
         sendJson(res, 200, { server: state.server });
@@ -104,6 +131,15 @@ export function startWebServer(port = PORT): void {
           dns?: string;
         }>(req);
         const state = loadState();
+        let splitCidrs = ['1.1.1.1/32', '8.8.8.8/32'];
+        if (Array.isArray(body.splitCidrs)) {
+          const checked = validateCidrList(body.splitCidrs);
+          if (checked.invalid.length > 0) {
+            sendJson(res, 400, { error: `Invalid CIDR(s): ${checked.invalid.join(', ')}` });
+            return;
+          }
+          if (checked.valid.length > 0) splitCidrs = checked.valid;
+        }
         const keys = generateWireGuardKeyPair();
         const peer: PeerSpec = {
           id: randomUUID().slice(0, 8),
@@ -112,7 +148,7 @@ export function startWebServer(port = PORT): void {
           publicKey: keys.publicKey,
           privateKey: keys.privateKey,
           tunnelMode: body.tunnelMode === 'split' ? 'split' : 'full',
-          splitCidrs: Array.isArray(body.splitCidrs) ? body.splitCidrs.filter(Boolean) : ['1.1.1.1/32', '8.8.8.8/32'],
+          splitCidrs,
           dns: (body.dns ?? '1.1.1.1, 9.9.9.9').trim(),
           createdAt: new Date().toISOString(),
         };
@@ -133,7 +169,14 @@ export function startWebServer(port = PORT): void {
           return;
         }
         if (body.tunnelMode) peer.tunnelMode = body.tunnelMode === 'split' ? 'split' : 'full';
-        if (Array.isArray(body.splitCidrs)) peer.splitCidrs = body.splitCidrs.map(s => s.trim()).filter(Boolean);
+        if (Array.isArray(body.splitCidrs)) {
+          const checked = validateCidrList(body.splitCidrs);
+          if (checked.invalid.length > 0) {
+            sendJson(res, 400, { error: `Invalid CIDR(s): ${checked.invalid.join(', ')}` });
+            return;
+          }
+          peer.splitCidrs = checked.valid;
+        }
         if (body.name) peer.name = body.name.trim().slice(0, 40);
         saveState(state);
         const config = buildClientConfig(peer, state.server);
@@ -158,6 +201,14 @@ export function startWebServer(port = PORT): void {
         if (tag === 'after') state.checks.after = result;
         saveState(state);
         sendJson(res, 200, { result, checks: state.checks });
+        return;
+      }
+
+      if (method === 'DELETE' && path === '/api/netcheck') {
+        const state = loadState();
+        state.checks = {};
+        saveState(state);
+        sendJson(res, 200, { ok: true, checks: state.checks });
         return;
       }
 
